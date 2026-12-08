@@ -94,7 +94,7 @@ fun Avatar(index: Int, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Фон с едва заметной сеткой шестиугольников и свечением — фирменный стиль Hexlore. */
+/** Фон: сетка из шестиугольников + свечение. */
 @Composable
 fun HexBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val dark = LocalIsDark.current
