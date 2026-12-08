@@ -309,7 +309,7 @@ private fun QuizResult(o: com.tsitson.hexlore.data.QuizOutcome, isDaily: Boolean
             when {
                 perfect -> "Безупречно! 🎯"
                 o.passed -> "Урок пройден! 🎉"
-                isDaily -> "Почти! Загляните в уроки 📚"
+                isDaily -> "Почти получилось"
                 else -> "Нужно ещё немного практики"
             },
             style = MaterialTheme.typography.headlineSmall

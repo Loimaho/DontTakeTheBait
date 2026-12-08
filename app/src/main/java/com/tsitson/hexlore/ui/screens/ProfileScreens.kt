@@ -465,7 +465,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text("версия ${BuildInfo.VERSION}", style = MonoLabel, color = MaterialTheme.colorScheme.primary)
             }
             Text(
-                "Hexlore — мобильная учебная платформа по кибербезопасности. Курсы с теорией и квизами, интерактивная лаборатория, система опыта, серий и достижений помогают изучать информационную безопасность регулярно и с удовольствием.",
+                "Hexlore помогает разобраться в основах кибербезопасности. В приложении короткие уроки с квизами, раздел с практикой и опыт с уровнями, чтобы было интереснее заниматься каждый день.",
                 style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             HexCard(Modifier.fillMaxWidth()) {

@@ -53,7 +53,7 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
             val login = username.trim()
             when {
                 !Regex("^[A-Za-z0-9_.]{3,20}$").matches(login) ->
-                    AuthResult.Error("Логин: 3–20 символов, латиница, цифры, «_» и «.»")
+                    AuthResult.Error("Логин: 3-20 символов, латиница, цифры, «_» и «.»")
                 displayName.isBlank() -> AuthResult.Error("Введите имя")
                 password.length < 8 -> AuthResult.Error("Пароль должен быть не короче 8 символов")
                 users.byUsername(login) != null -> AuthResult.Error("Такой логин уже занят")
@@ -147,7 +147,7 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
                 val prev = progress.get(userId, lessonId)
                 val passed = XpRules.passed(correct, total)
 
-                // XP начисляется только за улучшение лучшего результата — нельзя «фармить» один урок.
+                // XP даём только за улучшение лучшего результата, чтобы нельзя было фармить один урок
                 val prevValue = prev?.let { XpRules.quizValue(it.bestCorrect, it.total) } ?: 0
                 val gain = (XpRules.quizValue(correct, total) - prevValue).coerceAtLeast(0)
 

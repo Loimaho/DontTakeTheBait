@@ -71,7 +71,7 @@ private enum class LabTool(val title: String, val emoji: String, val hint: Strin
     CAESAR("Цезарь", "🏛️", "Шифр сдвига, латиница и кириллица"),
     VIGENERE("Виженер", "📜", "Полиалфавитный шифр с ключом"),
     HASH("Хеши", "#️⃣", "MD5, SHA-1, SHA-256, SHA-512"),
-    BASE64("Base64", "🔁", "Кодирование — это не шифрование!")
+    BASE64("Base64", "🔁", "Кодирование без ключа")
 }
 
 @Composable
@@ -126,7 +126,7 @@ fun LabScreen(vm: MainViewModel, padding: PaddingValues) {
 
 @Composable
 private fun LabInput(value: String, onChange: (String) -> Unit, label: String, mono: Boolean = false) {
-    // Простое поле без лишних рамок — в стиле терминала.
+    // Простое поле без рамок, как в терминале.
     androidx.compose.material3.OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) },
         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = if (mono) Mono else null),
@@ -155,7 +155,7 @@ private fun OutputBox(label: String, value: String) {
             }
         }
         SelectionContainer {
-            Text(value.ifEmpty { "—" }, fontFamily = Mono, color = HexColors.Mint, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(end = 10.dp))
+            Text(value.ifEmpty { "-" }, fontFamily = Mono, color = HexColors.Mint, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(end = 10.dp))
         }
     }
 }
@@ -179,7 +179,7 @@ private fun PasswordTool(used: () -> Unit) {
         Text("Пароль никуда не отправляется и не сохраняется.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HexCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (pwd.isEmpty()) "—" else r.verdict, style = MaterialTheme.typography.titleLarge, color = if (pwd.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else colors[r.score], modifier = Modifier.weight(1f))
+                Text(if (pwd.isEmpty()) "-" else r.verdict, style = MaterialTheme.typography.titleLarge, color = if (pwd.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else colors[r.score], modifier = Modifier.weight(1f))
                 Text("${r.entropyBits.toInt()} бит", style = MonoLabel.copy(fontSize = 14.sp))
             }
             Spacer(Modifier.height(10.dp))
@@ -190,7 +190,7 @@ private fun PasswordTool(used: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Text("Время офлайн-перебора на GPU-ферме:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(if (pwd.isEmpty()) "—" else r.crackTime, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(if (pwd.isEmpty()) "-" else r.crackTime, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         HexCard(Modifier.fillMaxWidth()) {
             r.checks.forEach { (label, ok) ->
@@ -223,11 +223,11 @@ private fun GeneratorTool(used: () -> Unit) {
         HexCard(Modifier.fillMaxWidth()) {
             Text("Длина: $length", style = MaterialTheme.typography.titleSmall)
             Slider(value = length.toFloat(), onValueChange = { length = it.toInt(); regen() }, valueRange = 6f..40f, steps = 33)
-            ToggleRow("Заглавные буквы A–Z", upper) { upper = it; regen() }
-            ToggleRow("Цифры 0–9", digits) { digits = it; regen() }
+            ToggleRow("Заглавные буквы A-Z", upper) { upper = it; regen() }
+            ToggleRow("Цифры 0-9", digits) { digits = it; regen() }
             ToggleRow("Символы !@#%…", symbols) { symbols = it; regen() }
         }
-        Text("Используется java.security.SecureRandom — криптостойкий генератор случайных чисел.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Пароль генерируется через java.security.SecureRandom, это криптостойкий генератор случайных чисел.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -241,7 +241,7 @@ private fun ToggleRow(label: String, value: Boolean, onChange: (Boolean) -> Unit
 
 @Composable
 private fun CaesarTool(used: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("Hexlore — привет, хакер!") }
+    var text by rememberSaveable { mutableStateOf("Привет, Hexlore!") }
     var shift by rememberSaveable { mutableIntStateOf(3) }
     var decrypt by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -252,7 +252,7 @@ private fun CaesarTool(used: () -> Unit) {
             Slider(value = shift.toFloat(), onValueChange = { shift = it.toInt(); used() }, valueRange = 1f..32f, steps = 30)
         }
         OutputBox(if (decrypt) "Открытый текст" else "Шифртекст", LabTools.caesar(text, shift, decrypt))
-        Text("Попробуйте вручную перебрать сдвиги и «взломать» шифр — ровно так его и ломают.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Попробуйте перебрать сдвиги вручную. Именно так этот шифр и ломают.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -187,7 +187,7 @@ data class QuizUiState(
     val current: ShuffledQuestion? get() = questions.getOrNull(index)
 }
 
-/** lessonId == null — режим «Задача дня». */
+/** Если lessonId == null, это «Задача дня». */
 class QuizViewModel(private val repo: HexRepository, private val lessonId: String?) : ViewModel() {
     private val _state = MutableStateFlow(QuizUiState())
     val state: StateFlow<QuizUiState> = _state.asStateFlow()

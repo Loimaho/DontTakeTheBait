@@ -76,9 +76,9 @@ import kotlinx.coroutines.launch
 private data class OnboardingPage(val emoji: String, val tag: String, val title: String, val text: String)
 
 private val pages = listOf(
-    OnboardingPage("🛡️", "learn", "Кибербезопасность\nшаг за шагом", "6 курсов и 23 урока: от триады CIA до SQL-инъекций и криптографии. Коротко, по делу, на русском."),
-    OnboardingPage("🎯", "practice", "Квизы и\nлаборатория", "Закрепляйте знания в квизах, шифруйте сообщения, считайте хеши и проверяйте стойкость паролей."),
-    OnboardingPage("🔥", "level up", "XP, серии\nи достижения", "Набирайте опыт, держите серию дней, открывайте достижения и обгоняйте соперников в лиге."),
+    OnboardingPage("🛡️", "learn", "Кибербезопасность\nшаг за шагом", "6 курсов и 23 коротких урока: пароли, шифры, сети, веб, фишинг и Linux."),
+    OnboardingPage("🎯", "practice", "Квизы и\nлаборатория", "После урока квиз. А в «Практике» можно самому что-нибудь зашифровать или проверить свой пароль."),
+    OnboardingPage("🔥", "level up", "XP, серии\nи достижения", "За уроки дают опыт и уровни. Занимайтесь каждый день, чтобы не сбить серию."),
 )
 
 @Composable
@@ -185,7 +185,7 @@ fun AuthScreen(vm: AuthViewModel) {
                     HexField(confirm, { confirm = it; vm.clearError() }, "Повторите пароль", Icons.Filled.Lock, isPassword = true)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Пароль хранится только в виде хеша PBKDF2 с солью — даже мы его не знаем.",
+                        "Сам пароль не сохраняется, в базе лежит только его хеш.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

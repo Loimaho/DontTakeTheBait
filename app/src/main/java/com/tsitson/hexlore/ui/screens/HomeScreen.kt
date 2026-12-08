@@ -157,7 +157,7 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Задача дня", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (dailyDone) "Выполнено! Новая задача появится завтра" else "Один вопрос — +30 XP и серия дней",
+                            if (dailyDone) "Выполнено! Новая задача появится завтра" else "Один вопрос, +30 XP",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -194,7 +194,7 @@ fun HomeScreen(
             if (unlocked.isEmpty()) {
                 HexCard(onClick = openAchievements) {
                     Text("Пока нет достижений", style = MaterialTheme.typography.titleSmall)
-                    Text("Пройдите первый урок, чтобы получить «Первый шаг» 🚀", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Пройдите первый урок, и появится первое достижение", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
