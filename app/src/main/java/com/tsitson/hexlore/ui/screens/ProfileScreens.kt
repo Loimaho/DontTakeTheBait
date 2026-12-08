@@ -482,7 +482,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 InfoLine("Преподаватель", BuildInfo.TEACHER)
                 InfoLine("Дисциплина", "Разработка мобильных приложений")
-                InfoLine("Кафедра", "Кибербезопасность")
+                InfoLine("Программа", "6B06102 Computer Science")
                 InfoLine("Университет", "Satbayev University, Алматы")
                 InfoLine("Год", "2026")
             }

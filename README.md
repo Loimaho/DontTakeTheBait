@@ -64,5 +64,5 @@ Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModel + StateFlow,
 ## Автор
 
 Цицонь Станислав Владимирович  
-Satbayev University, кафедра «Кибербезопасность», 2026  
+Satbayev University, 6B06102 Computer Science, 2026  
 Преподаватель: Асқар Ә.
