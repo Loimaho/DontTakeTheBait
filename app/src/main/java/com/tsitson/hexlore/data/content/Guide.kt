@@ -7,20 +7,14 @@ private fun q(text: String, correct: Int, explanation: String, vararg options: S
     Question(text, options.toList(), correct, explanation)
 
 /**
- * Главный курс справочника: как устроены схемы, на которых тренируется игрок.
+ * Справочник: как устроены схемы, на которых тренируется игрок.
  * Каждый урок начинается с короткой истории, потом объясняет механику и заканчивается тем, что делать.
  */
-object ScamCourse {
-    val course = Course(
-        id = "scams",
-        title = "Как работают мошенники",
-        subtitle = "Схемы, которые реально встречаются в Казахстане",
-        description = "Как те же схемы выглядят в жизни, с советами для Казахстана: звонки «из банка», «новый номер» родственника, покупки, инвестиции и коды от eGov.",
-        category = Category.HUMAN,
-        difficulty = Difficulty.BEGINNER,
-        icon = CourseIcon.PHONE,
-        colorA = 0xFFD9442A, colorB = 0xFF0F6E6A,
-        lessons = listOf(
+object Guide {
+    const val TITLE = "Как работают мошенники"
+    const val DESCRIPTION = "Как схемы из игры выглядят в жизни, с советами для Казахстана: звонки «из банка», «новый номер» родственника, покупки, инвестиции и коды от eGov."
+
+    val lessons: List<Lesson> = listOf(
             Lesson(
                 "scam-call", "Звонок «из банка»", 5,
                 listOf(
@@ -168,6 +162,8 @@ object ScamCourse {
                         "Удачный шанс", "Помощь от полиции", "Услуга банка", "Вторая волна той же схемы"),
                 )
             ),
-        )
     )
+
+    private val byId = lessons.associateBy { it.id }
+    fun lesson(id: String): Lesson? = byId[id]
 }

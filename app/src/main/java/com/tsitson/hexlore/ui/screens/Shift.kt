@@ -190,7 +190,7 @@ private fun DocStep(d: DocState, clue: com.tsitson.hexlore.data.content.Clue?, v
                     Stamp(
                         if (d.verdict == true) "Мошенники" else "Чисто",
                         if (d.verdict == true) desk.signal else desk.teal,
-                        Modifier.align(Alignment.BottomEnd).offset(x = (-8).dp, y = 22.dp), seed = d.case.id.hashCode()
+                        Modifier.align(Alignment.BottomEnd).offset(x = (-6).dp, y = (-6).dp), seed = d.case.id.hashCode()
                     )
                 }
             }

@@ -1,12 +1,11 @@
 package com.tsitson.hexlore.domain
 
 import com.tsitson.hexlore.data.content.Cases
-import com.tsitson.hexlore.data.content.CourseCatalog
 import com.tsitson.hexlore.data.content.FlagCase
 import com.tsitson.hexlore.data.content.Question
 import com.tsitson.hexlore.data.content.Scenario
 import com.tsitson.hexlore.data.content.Scenarios
-import com.tsitson.hexlore.data.content.ScamCourse
+import com.tsitson.hexlore.data.content.Guide
 import com.tsitson.hexlore.data.content.Tactic
 import kotlin.random.Random
 
@@ -62,9 +61,9 @@ object ShiftPlanner {
         if (docs.none { !it.scam }) pool.filter { !it.scam }.randomOrNull(rnd)?.let { docs[docs.lastIndex] = it }
         if (firstEver) Cases.byId("sms-blocked")?.let { first -> docs.remove(first); docs.add(0, first) }
 
-        // вопросы: на повторение, иначе из главного курса справочника
+        // вопросы: на повторение, иначе из справочника
         val dueAsks = dueCardIds.filter { it.startsWith("q:") }.mapNotNull { parseAsk(it, review = true) }
-        val freshAsks = ScamCourse.course.lessons.flatMap { l -> l.quiz.indices.map { ShiftStep.Ask(l.id, it, l.quiz[it], false) } }.shuffled(rnd)
+        val freshAsks = Guide.lessons.flatMap { l -> l.quiz.indices.map { ShiftStep.Ask(l.id, it, l.quiz[it], false) } }.shuffled(rnd)
         val asks = (dueAsks + freshAsks).distinctBy { it.cardId }.take(2)
 
         // разговор: в первую смену самый узнаваемый сценарий, дальше по кругу
@@ -88,7 +87,7 @@ object ShiftPlanner {
     fun parseAsk(cardId: String, review: Boolean): ShiftStep.Ask? {
         val parts = cardId.split(":")
         if (parts.size != 3) return null
-        val lesson = CourseCatalog.lesson(parts[1]) ?: return null
+        val lesson = Guide.lesson(parts[1]) ?: return null
         val i = parts[2].toIntOrNull() ?: return null
         val q = lesson.quiz.getOrNull(i) ?: return null
         return ShiftStep.Ask(lesson.id, i, q, review)

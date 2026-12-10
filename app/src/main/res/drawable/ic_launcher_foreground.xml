@@ -2,7 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- лупа детектива, в линзе шестиугольник Hexlore -->
+    <!-- лупа детектива, в линзе красный шестиугольник -->
     <path android:strokeColor="#FFEFE6D2" android:strokeWidth="6" android:fillColor="#00000000"
         android:pathData="M48,31a17,17 0 1,0 0.01,0z" />
     <path android:strokeColor="#FFEFE6D2" android:strokeWidth="8" android:strokeLineCap="round"

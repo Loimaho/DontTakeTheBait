@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "8514e2be73eaf948945b05fd43d0cd87",
+    "identityHash": "99f2f00ff0b532b157d5526db76f7a0e",
     "entities": [
       {
         "tableName": "users",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `username` TEXT NOT NULL, `displayName` TEXT NOT NULL, `passwordHash` TEXT NOT NULL, `salt` TEXT NOT NULL, `avatar` INTEGER NOT NULL, `xp` INTEGER NOT NULL, `streak` INTEGER NOT NULL, `bestStreak` INTEGER NOT NULL, `lastActiveDay` INTEGER NOT NULL, `dailyDoneDay` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `isBot` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `username` TEXT NOT NULL, `displayName` TEXT NOT NULL, `passwordHash` TEXT NOT NULL, `salt` TEXT NOT NULL, `avatar` INTEGER NOT NULL, `xp` INTEGER NOT NULL, `streak` INTEGER NOT NULL, `bestStreak` INTEGER NOT NULL, `lastActiveDay` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `isBot` INTEGER NOT NULL, `shiftDoneDay` INTEGER NOT NULL, `freezes` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -69,12 +69,6 @@
             "notNull": true
           },
           {
-            "fieldPath": "dailyDoneDay",
-            "columnName": "dailyDoneDay",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
             "fieldPath": "createdAt",
             "columnName": "createdAt",
             "affinity": "INTEGER",
@@ -83,6 +77,18 @@
           {
             "fieldPath": "isBot",
             "columnName": "isBot",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shiftDoneDay",
+            "columnName": "shiftDoneDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "freezes",
+            "columnName": "freezes",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -251,8 +257,8 @@
         }
       },
       {
-        "tableName": "bookmarks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`userId`, `lessonId`))",
+        "tableName": "review_cards",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` INTEGER NOT NULL, `cardId` TEXT NOT NULL, `box` INTEGER NOT NULL, `dueDay` INTEGER NOT NULL, `lapses` INTEGER NOT NULL, PRIMARY KEY(`userId`, `cardId`))",
         "fields": [
           {
             "fieldPath": "userId",
@@ -261,14 +267,26 @@
             "notNull": true
           },
           {
-            "fieldPath": "lessonId",
-            "columnName": "lessonId",
+            "fieldPath": "cardId",
+            "columnName": "cardId",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "createdAt",
-            "columnName": "createdAt",
+            "fieldPath": "box",
+            "columnName": "box",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dueDay",
+            "columnName": "dueDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lapses",
+            "columnName": "lapses",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -277,14 +295,51 @@
           "autoGenerate": false,
           "columnNames": [
             "userId",
-            "lessonId"
+            "cardId"
+          ]
+        }
+      },
+      {
+        "tableName": "tactic_stats",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` INTEGER NOT NULL, `tactic` TEXT NOT NULL, `caught` INTEGER NOT NULL, `missed` INTEGER NOT NULL, PRIMARY KEY(`userId`, `tactic`))",
+        "fields": [
+          {
+            "fieldPath": "userId",
+            "columnName": "userId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tactic",
+            "columnName": "tactic",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "caught",
+            "columnName": "caught",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "missed",
+            "columnName": "missed",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "userId",
+            "tactic"
           ]
         }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8514e2be73eaf948945b05fd43d0cd87')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '99f2f00ff0b532b157d5526db76f7a0e')"
     ]
   }
 }

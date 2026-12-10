@@ -61,8 +61,7 @@ object Leitner {
     private val intervals = intArrayOf(1, 3, 7, 16, 35)
 
     fun next(box: Int, correct: Boolean, confident: Boolean, today: Long): Pair<Int, Long> = when {
-        // уверенная ошибка: вернётся уже завтра (эффект гиперкоррекции: такие ошибки запоминаются лучше всего)
-        !correct && confident -> 1 to today + 1
+        // ошибка: карточка в первую коробку и вернётся завтра
         !correct -> 1 to today + 1
         // правильный, но наугад: в той же коробке, повтор чуть позже
         !confident -> box to today + intervals[(box - 1).coerceIn(0, 4)]
@@ -84,7 +83,7 @@ enum class Achievement(val title: String, val description: String) {
     STREAK_7("Железная воля", "Заступайте на смену 7 дней подряд"),
     XP_500("Набираю обороты", "Наберите 500 очков"),
     XP_1500("Опытный", "Наберите 1500 очков"),
-    GRADUATE("Выпускник", "Пройдите любой курс справочника полностью"),
+    GRADUATE("Выпускник", "Пройдите все истории справочника"),
     NIGHT_SHIFT("Ночная смена", "Закройте смену между 23:00 и 5:00"),
     CHECKER("Проверил сам", "Проверьте настоящее сообщение из своего телефона"),
     FIRST_CLUE("Первая нить", "Найдите первую улику в деле «Призрак»"),

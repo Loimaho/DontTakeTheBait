@@ -17,7 +17,7 @@ import com.tsitson.hexlore.data.Reward
 import com.tsitson.hexlore.data.ThemeMode
 import com.tsitson.hexlore.data.content.Choice
 import com.tsitson.hexlore.data.content.Clue
-import com.tsitson.hexlore.data.content.CourseCatalog
+import com.tsitson.hexlore.data.content.Guide
 import com.tsitson.hexlore.data.content.FlagCase
 import com.tsitson.hexlore.data.content.Line
 import com.tsitson.hexlore.data.content.Outcome
@@ -113,7 +113,7 @@ class MainViewModel(val repo: HexRepository) : ViewModel() {
     val shared = MutableStateFlow<String?>(null)
 
     init {
-        viewModelScope.launch { repo.seedRivalsIfNeeded() }
+        viewModelScope.launch { repo.dropStaleSession(); repo.seedRivalsIfNeeded() }
         viewModelScope.launch { session.collect { rushBest.value = it?.let(repo.prefs::rushBest) ?: 0 } }
     }
 
@@ -132,7 +132,6 @@ class MainViewModel(val repo: HexRepository) : ViewModel() {
     fun notify(message: String) { _events.tryEmit(message) }
     fun announce(a: Achievement) = notify("Новая отметка в паспорте: ${a.title}")
 
-    fun shiftDoneToday() = user.value?.shiftDoneDay == LocalDate.now().toEpochDay()
     /** Выигранные сценарии (для отметок на карточках). */
     fun wonScenarios(attempts: List<QuizAttemptEntity>) =
         attempts.filter { it.lessonId.startsWith("dlg:") && it.correct == 1 }.map { it.lessonId.removePrefix("dlg:") }.toSet()
@@ -440,7 +439,7 @@ private fun shuffle(q: Question, i: Int): AskOption {
  * (ошибиться не страшно, зато мозг ищет ответ в тексте), потом чтение, потом самопроверка с отметкой уверенности.
  */
 class LessonViewModel(private val repo: HexRepository, val lessonId: String) : ViewModel() {
-    val lesson = CourseCatalog.lesson(lessonId)!!
+    val lesson = Guide.lesson(lessonId)!!
     private val _ui = MutableStateFlow(
         LessonUi(
             pretest = lesson.quiz.lastOrNull()?.let { shuffle(it, lesson.quiz.lastIndex) },
@@ -498,7 +497,7 @@ class ReviewViewModel(private val repo: HexRepository) : ViewModel() {
         viewModelScope.launch {
             val id = repo.prefs.session.value ?: return@launch
             val steps = repo.planShift(id).filterIsInstance<ShiftStep.Ask>().filter { it.review }
-                .ifEmpty { CourseCatalog.allLessons.flatMap { l -> l.quiz.indices.map { ShiftPlanner.parseAsk("q:${l.id}:$it", false)!! } }.shuffled().take(5) }
+                .ifEmpty { Guide.lessons.flatMap { l -> l.quiz.indices.map { ShiftPlanner.parseAsk("q:${l.id}:$it", false)!! } }.shuffled().take(5) }
             _ui.value = ReviewUi(items = steps, loading = false).load(0)
         }
     }

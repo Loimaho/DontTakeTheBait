@@ -1,6 +1,5 @@
 package com.tsitson.hexlore.data.db
 
-import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -19,14 +18,13 @@ data class UserEntity(
     /** Номер дня (LocalDate.toEpochDay) последней учебной активности. */
     val lastActiveDay: Long = 0,
     /** День, за который уже получен бонус «Задачи дня». */
-    val dailyDoneDay: Long = 0,
     val createdAt: Long = System.currentTimeMillis(),
     /** Соперники из локальной лиги: в них нельзя войти. */
     val isBot: Boolean = false,
     /** День, когда закрыта ежедневная смена. */
-    @ColumnInfo(defaultValue = "0") val shiftDoneDay: Long = 0,
+    val shiftDoneDay: Long = 0,
     /** «Заморозки» серии: пропуск дня не обнуляет серию, если есть заморозка. */
-    @ColumnInfo(defaultValue = "1") val freezes: Int = 1,
+    val freezes: Int = 1,
 )
 
 @Entity(tableName = "lesson_progress", primaryKeys = ["userId", "lessonId"])
@@ -55,13 +53,6 @@ data class AchievementEntity(
     val userId: Long,
     val achievementId: String,
     val unlockedAt: Long = System.currentTimeMillis()
-)
-
-@Entity(tableName = "bookmarks", primaryKeys = ["userId", "lessonId"])
-data class BookmarkEntity(
-    val userId: Long,
-    val lessonId: String,
-    val createdAt: Long = System.currentTimeMillis()
 )
 
 /**

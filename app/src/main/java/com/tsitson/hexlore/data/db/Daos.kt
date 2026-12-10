@@ -54,14 +54,10 @@ interface ProgressDao {
     @Insert
     suspend fun insertAttempt(attempt: QuizAttemptEntity)
 
-    @Query("SELECT * FROM quiz_attempts WHERE userId = :userId ORDER BY timestamp DESC LIMIT :limit")
-    fun recentAttempts(userId: Long, limit: Int): Flow<List<QuizAttemptEntity>>
 
     @Query("SELECT * FROM quiz_attempts WHERE userId = :userId")
     fun allAttempts(userId: Long): Flow<List<QuizAttemptEntity>>
 
-    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE userId = :userId AND correct = total")
-    suspend fun perfectCount(userId: Long): Int
 
     @Query("SELECT COUNT(*) FROM quiz_attempts WHERE userId = :userId AND lessonId = :lessonId AND correct = total")
     suspend fun perfectCountFor(userId: Long, lessonId: String): Int
@@ -94,23 +90,6 @@ interface AchievementDao {
     suspend fun clear(userId: Long)
 }
 
-@Dao
-interface BookmarkDao {
-    @Query("SELECT * FROM bookmarks WHERE userId = :userId ORDER BY createdAt DESC")
-    fun observe(userId: Long): Flow<List<BookmarkEntity>>
-
-    @Query("SELECT COUNT(*) FROM bookmarks WHERE userId = :userId")
-    suspend fun count(userId: Long): Int
-
-    @Query("SELECT EXISTS(SELECT 1 FROM bookmarks WHERE userId = :userId AND lessonId = :lessonId)")
-    suspend fun exists(userId: Long, lessonId: String): Boolean
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(b: BookmarkEntity)
-
-    @Query("DELETE FROM bookmarks WHERE userId = :userId AND lessonId = :lessonId")
-    suspend fun delete(userId: Long, lessonId: String)
-}
 
 @Dao
 interface ReviewDao {

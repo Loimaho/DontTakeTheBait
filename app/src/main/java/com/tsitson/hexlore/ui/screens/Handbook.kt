@@ -35,7 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.tsitson.hexlore.data.content.CourseCatalog
+import com.tsitson.hexlore.data.content.Guide
 import com.tsitson.hexlore.data.content.Section
 import com.tsitson.hexlore.data.content.Tactic
 import com.tsitson.hexlore.domain.XpRules
@@ -59,7 +59,6 @@ fun HandbookScreen(main: MainViewModel, pad: PaddingValues, openLesson: (String)
     val dk = desk
     val progress by main.progress.collectAsStateWithLifecycle()
     val stats by main.tactics.collectAsStateWithLifecycle()
-    val course = CourseCatalog.courses.first()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding()
             .padding(pad).padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 24.dp)
@@ -67,7 +66,7 @@ fun HandbookScreen(main: MainViewModel, pad: PaddingValues, openLesson: (String)
         Text("Справочник", style = MaterialTheme.typography.headlineLarge, color = dk.ink)
         Text("Пять историй о том, как обманывают, и что делать. Каждая на 5 минут.", style = MaterialTheme.typography.bodyMedium, color = dk.inkSoft)
         Spacer(Modifier.height(18.dp))
-        course.lessons.forEachIndexed { i, l ->
+        Guide.lessons.forEachIndexed { i, l ->
             val p = progress[l.id]
             Sheet(Modifier.fillMaxWidth().padding(vertical = 5.dp), onClick = { openLesson(l.id) }, padding = PaddingValues(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -207,7 +206,6 @@ private fun SectionView(s: Section) {
         }
         is Section.Tip -> Note("Совет", s.body, dk.teal, dk.tealSoft)
         is Section.Warning -> Note("Запомните", s.body, dk.signal, dk.signalSoft)
-        is Section.Code -> Text(s.code, style = com.tsitson.hexlore.ui.theme.DocMono, color = dk.ink, modifier = Modifier.padding(bottom = 18.dp))
     }
 }
 

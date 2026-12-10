@@ -89,7 +89,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                                 if (i in doc.flagIdx) { doc = doc.copy(marked = doc.marked + i); feel?.play(Feel.Cue.FLAG) }
                                 else { doc = doc.copy(misses = doc.misses + 1); feel?.play(Feel.Cue.TICK) }
                             }
-                            if (doc.stamped) Stamp("Мошенники", dk.signal, Modifier.align(Alignment.BottomEnd).offset(x = (-8).dp, y = 22.dp))
+                            if (doc.stamped) Stamp("Мошенники", dk.signal, Modifier.align(Alignment.BottomEnd).offset(x = (-6).dp, y = (-6).dp))
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -183,7 +183,7 @@ fun AuthScreen(vm: AuthViewModel) {
         }
         Spacer(Modifier.height(20.dp))
         PillButton(
-            if (state.loading) "Секунду…" else if (register) "Выдать удостоверение" else "Войти",
+            if (state.loading) "Секунду…" else if (register) "Получить жетон" else "Войти",
             { if (register) vm.register(login, name, password) else vm.login(login, password) },
             Modifier.fillMaxWidth(), enabled = !state.loading
         )

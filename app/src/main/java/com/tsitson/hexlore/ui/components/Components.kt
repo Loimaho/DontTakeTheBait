@@ -297,7 +297,7 @@ private val avatarColors = listOf(
 fun Avatar(name: String, index: Int, size: Dp = 44.dp, modifier: Modifier = Modifier) {
     val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny)
     val shape = shapes[index.mod(shapes.size)].toShape()
-    val initials = name.split(' ', '_', '.', '|', '«', '»').filter { it.isNotBlank() && it.first().isLetter() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
+    val initials = name.substringBefore('(').substringBefore('·').split(' ', '_', '.', '|', '«', '»').filter { it.isNotBlank() && it.first().isUpperCase() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
     Box(modifier.size(size).clip(shape).background(avatarColors[index.mod(avatarColors.size)]), contentAlignment = Alignment.Center) {
         Text(initials, color = Color.White, fontFamily = Onest, fontWeight = FontWeight(600), fontSize = (size.value * 0.36f).sp)
     }

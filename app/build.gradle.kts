@@ -19,7 +19,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 2
-        versionName = "2.0.0"
+        versionName = "1.0.0"
 
         // Ключи Firebase лежат в local.properties (не попадает в git). Без них ИИ выключен,
         // и приложение работает на заранее написанных сценариях.

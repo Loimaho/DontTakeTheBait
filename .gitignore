@@ -20,3 +20,6 @@ keystore.properties
 /docs/shots/_*
 /docs/shots
 /docs/video
+/.idea/
+/docs/report/tmp/
+/docs/video/

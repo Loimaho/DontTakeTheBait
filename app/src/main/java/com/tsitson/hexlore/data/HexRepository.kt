@@ -2,13 +2,12 @@ package com.tsitson.hexlore.data
 
 import androidx.room.withTransaction
 import com.tsitson.hexlore.data.content.Clue
-import com.tsitson.hexlore.data.content.CourseCatalog
+import com.tsitson.hexlore.data.content.Guide
 import com.tsitson.hexlore.data.content.Investigation
 import com.tsitson.hexlore.data.content.Mode
 import com.tsitson.hexlore.data.content.Scenarios
 import com.tsitson.hexlore.data.content.Tactic
 import com.tsitson.hexlore.data.db.AchievementEntity
-import com.tsitson.hexlore.data.db.BookmarkEntity
 import com.tsitson.hexlore.data.db.HexloreDatabase
 import com.tsitson.hexlore.data.db.LessonProgressEntity
 import com.tsitson.hexlore.data.db.QuizAttemptEntity
@@ -57,7 +56,6 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
     private val users = db.users()
     private val progress = db.progress()
     private val achievements = db.achievements()
-    private val bookmarks = db.bookmarks()
     private val reviews = db.reviews()
     private val tactics = db.tactics()
 
@@ -102,6 +100,12 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
 
     fun logout() = prefs.setSession(null)
 
+    /** Сессия указывает на аккаунт, которого нет в базе (например, после переустановки базы): выходим. */
+    suspend fun dropStaleSession() = withContext(Dispatchers.IO) {
+        val id = prefs.session.value ?: return@withContext
+        if (users.byId(id) == null) prefs.setSession(null)
+    }
+
     suspend fun updateProfile(userId: Long, displayName: String, avatar: Int) = withContext(Dispatchers.IO) {
         users.byId(userId)?.let { users.update(it.copy(displayName = displayName.trim().ifBlank { it.displayName }, avatar = avatar)) }
     }
@@ -119,7 +123,7 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
     suspend fun resetProgress(userId: Long) = withContext(Dispatchers.IO) {
         db.withTransaction {
             clearAll(userId)
-            users.byId(userId)?.let { users.update(it.copy(xp = 0, streak = 0, lastActiveDay = 0, dailyDoneDay = 0, shiftDoneDay = 0, freezes = 1)) }
+            users.byId(userId)?.let { users.update(it.copy(xp = 0, streak = 0, lastActiveDay = 0, shiftDoneDay = 0, freezes = 1)) }
         }
     }
 
@@ -129,7 +133,6 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
     fun observeProgress(userId: Long): Flow<List<LessonProgressEntity>> = progress.observeAll(userId)
     fun observeAttempts(userId: Long): Flow<List<QuizAttemptEntity>> = progress.allAttempts(userId)
     fun observeAchievements(userId: Long): Flow<List<AchievementEntity>> = achievements.observe(userId)
-    fun observeBookmarks(userId: Long): Flow<List<BookmarkEntity>> = bookmarks.observe(userId)
     fun observeTactics(userId: Long): Flow<List<TacticStatEntity>> = tactics.observe(userId)
     fun observeDueCount(userId: Long): Flow<Int> = reviews.dueCount(userId, today())
     fun leaderboard(): Flow<List<UserEntity>> = users.leaderboard()
@@ -253,12 +256,7 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
             }
         }
 
-    suspend fun isBookmarked(userId: Long, lessonId: String) = bookmarks.exists(userId, lessonId)
 
-    suspend fun toggleBookmark(userId: Long, lessonId: String): Boolean = withContext(Dispatchers.IO) {
-        if (bookmarks.exists(userId, lessonId)) { bookmarks.delete(userId, lessonId); false }
-        else { bookmarks.insert(BookmarkEntity(userId, lessonId)); true }
-    }
 
     suspend fun markChecked(userId: Long): Achievement? = withContext(Dispatchers.IO) {
         val list = mutableListOf<Achievement>()
@@ -368,7 +366,7 @@ class HexRepository(private val db: HexloreDatabase, val prefs: Prefs) {
         if (u.xp >= 500) unlock(u.id, Achievement.XP_500, into)
         if (u.xp >= 1500) unlock(u.id, Achievement.XP_1500, into)
         val done = progress.all(u.id).filter { it.completed }.map { it.lessonId }.toSet()
-        if (CourseCatalog.courses.any { c -> c.lessons.all { it.id in done } }) unlock(u.id, Achievement.GRADUATE, into)
+        if (Guide.lessons.all { it.id in done }) unlock(u.id, Achievement.GRADUATE, into)
     }
 
     companion object {

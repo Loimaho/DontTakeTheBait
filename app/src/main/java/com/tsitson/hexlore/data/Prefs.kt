@@ -52,7 +52,7 @@ class Prefs(context: Context) {
     private companion object {
         const val KEY_USER = "current_user"
         const val KEY_THEME = "theme"
-        const val KEY_ONBOARDING = "onboarding_done_v2"
+        const val KEY_ONBOARDING = "onboarding_seen"
         const val KEY_SOUND = "sound"
         const val KEY_HAPTICS = "haptics"
         const val KEY_AI = "ai"
