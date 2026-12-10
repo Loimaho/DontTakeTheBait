@@ -1,1 +1,2 @@
-# Hexlore: R8 rules (minify is disabled for the coursework build)
+# Правила R8 для релизной сборки «Не ведись».
+# Room, Compose и Firebase приносят свои правила сами, отдельных пока не нужно.

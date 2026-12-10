@@ -10,7 +10,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 TEMPLATE = r"C:\Users\stas\Downloads\ЛАБО5.docx"
-ROOT = r"C:\Users\stas\AndroidStudioProjects\Hexlore"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 OUT = os.path.join(ROOT, "docs", "report", "Отчёт Не ведись Цицонь С.В.docx")
 SRC = os.path.join(ROOT, "app", "src", "main", "java", "com", "tsitson", "dontbait")

@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hexlore"
+rootProject.name = "DontTakeTheBait"
 include(":app")

@@ -10,7 +10,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
-ROOT = r"C:\Users\stas\AndroidStudioProjects\Hexlore"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 TMP = os.path.join(ROOT, "docs", "report", "tmp")
 OUT = os.path.join(ROOT, "docs", "report", "Презентация Не ведись Цицонь С.В.pptx")
