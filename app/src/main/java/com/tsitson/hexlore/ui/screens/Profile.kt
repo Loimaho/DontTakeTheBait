@@ -323,7 +323,7 @@ fun AboutScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         TopBar("О приложении", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text("Hexlore", style = MaterialTheme.typography.displayMedium, color = dk.ink)
+            Text("Не ведись", style = MaterialTheme.typography.displayMedium, color = dk.ink)
             Text("версия ${BuildInfo.VERSION}", style = MaterialTheme.typography.labelMedium, color = dk.teal)
             Spacer(Modifier.height(10.dp))
             Text(

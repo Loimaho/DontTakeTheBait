@@ -157,7 +157,7 @@ fun AuthScreen(vm: AuthViewModel) {
     Column(
         Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp)
     ) {
-        Text("HEXLORE", style = MaterialTheme.typography.labelMedium, color = dk.teal)
+        Text("НЕ ВЕДИСЬ", style = MaterialTheme.typography.labelMedium, color = dk.teal)
         Text(if (register) "Жетон\nдетектива" else "С возвращением", style = MaterialTheme.typography.displayMedium, color = dk.ink)
         Spacer(Modifier.height(8.dp))
         Text(

@@ -93,7 +93,7 @@ sealed interface DialogueEngine {
         /** Пробует ИИ, при любой проблеме откатывается на сценарий. */
         suspend fun create(context: Context, scenario: Scenario, aiAllowed: Boolean): DialogueEngine {
             if (!aiAllowed || !AiGate.configured) return Scripted(scenario)
-            return runCatching { Ai(scenario, AiGate.chat(context, scenario)) }.getOrElse { Scripted(scenario) }
+            return runCatching { Ai(scenario, AiGate.chat(context, scenario)) }.getOrElse { android.util.Log.w("AiGate", "чат не создан", it); Scripted(scenario) }
         }
     }
 }
@@ -125,7 +125,7 @@ object AiGate {
     }
 
     private fun prompt(s: Scenario): String = buildString {
-        appendLine("Это учебный тренажёр по защите от мошенников в приложении Hexlore. Пользователь знает, что это игра, и учится распознавать обман.")
+        appendLine("Это учебный тренажёр по защите от мошенников в приложении «Не ведись». Пользователь знает, что это игра, и учится распознавать обман.")
         appendLine("Твоя роль: ${s.persona}")
         if (s.mode == Mode.GUARD) {
             appendLine("Режим «Спаси родных»: ты одновременно пишешь реплику мошенника (поле scammer) и реакцию родственника по имени ${s.ally} (поле ally). Пользователь подсказывает родственнику, что делать. trust от 0 до 100 показывает, насколько родственник сейчас верит мошеннику.")

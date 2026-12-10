@@ -337,21 +337,22 @@ fun RegistrySheet(onClose: () -> Unit) {
 @Composable
 fun RegistryTable() {
     val dk = desk
+    val mono = DocMono.copy(fontSize = DocMono.fontSize * 0.92f)
+    // каждая организация в две строки: так адреса и номера не рвутся посередине
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, dk.sheetEdge, RoundedCornerShape(12.dp))) {
-        Row(Modifier.fillMaxWidth().background(dk.ink.copy(alpha = 0.05f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-            listOf("Кто" to 1.1f, "Пишет как" to 1f, "Сайт" to 1.2f, "Номер" to 0.8f).forEach { (t, w) ->
-                Text(t, style = MaterialTheme.typography.labelSmall, color = dk.inkSoft, modifier = Modifier.weight(w))
-            }
-        }
         Registry.entries.forEachIndexed { i, e ->
-            Row(
-                Modifier.fillMaxWidth().background(if (i % 2 == 1) dk.ink.copy(alpha = 0.025f) else Color.Transparent).padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                Modifier.fillMaxWidth().background(if (i % 2 == 1) dk.ink.copy(alpha = 0.03f) else Color.Transparent).padding(horizontal = 14.dp, vertical = 9.dp)
             ) {
-                Text(e.org, style = MaterialTheme.typography.bodySmall, color = dk.ink, modifier = Modifier.weight(1.1f))
-                Text(e.sender, style = DocMono.copy(fontSize = DocMono.fontSize * 0.9f), color = dk.ink, modifier = Modifier.weight(1f))
-                Text(e.site, style = DocMono.copy(fontSize = DocMono.fontSize * 0.9f), color = dk.teal, modifier = Modifier.weight(1.2f))
-                Text(e.phone, style = DocMono.copy(fontSize = DocMono.fontSize * 0.9f), color = dk.ink, modifier = Modifier.weight(0.8f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(e.org, style = MaterialTheme.typography.titleSmall, color = dk.ink, modifier = Modifier.weight(1f))
+                    Text("пишет как ", style = MaterialTheme.typography.labelSmall, color = dk.inkFaint)
+                    Text(e.sender, style = mono, color = dk.ink, maxLines = 1)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(e.site, style = mono, color = dk.teal, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(e.phone, style = mono, color = dk.inkSoft, maxLines = 1)
+                }
             }
         }
     }
@@ -492,7 +493,7 @@ private fun ShiftReport(ui: ShiftUi, main: MainViewModel, onClose: () -> Unit, a
         )
         Spacer(Modifier.height(20.dp))
         Sheet(Modifier.fillMaxWidth()) {
-            Text("HEXLORE · ОТЧЁТ СМЕНЫ", style = DocMono, color = dk.inkSoft)
+            Text("НЕ ВЕДИСЬ · ОТЧЁТ СМЕНЫ", style = DocMono, color = dk.inkSoft)
             Text("-".repeat(34), style = DocMono, color = dk.inkFaint)
             ui.results.forEachIndexed { i, res ->
                 AnimatedVisibility(shown > i, enter = fadeIn() + slideInVertically { -it }) {
@@ -553,7 +554,7 @@ private fun ShiftReport(ui: ShiftUi, main: MainViewModel, onClose: () -> Unit, a
         Spacer(Modifier.height(10.dp))
         val context = androidx.compose.ui.platform.LocalContext.current
         PillButton("Бросить вызов другу", {
-            val text = "Я прошёл смену в Hexlore: $right из ${ui.results.size} без ошибок. Мошенники пишут, звонят, присылают ссылки. А ты бы распознал? ${com.tsitson.hexlore.BuildInfo.REPO_URL}"
+            val text = "Я отработал смену в «Не ведись»: $right из ${ui.results.size} без ошибок. Мошенники пишут, звонят, присылают ссылки. А ты бы распознал? ${com.tsitson.hexlore.BuildInfo.REPO_URL}"
             context.startActivity(android.content.Intent.createChooser(
                 android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), "Бросить вызов"
             ))

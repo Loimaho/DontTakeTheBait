@@ -5,5 +5,5 @@ object BuildInfo {
     const val VERSION = "2.0.0"
     const val AUTHOR = "Цицонь Станислав Владимирович"
     const val TEACHER = "Асқар Ә."
-    const val REPO_URL = "https://github.com/Loimaho/Hexlore"
+    const val REPO_URL = "https://github.com/Loimaho/DontTakeTheBait"
 }

@@ -31,7 +31,7 @@ android {
         field("FIREBASE_API_KEY")
         field("FIREBASE_APP_ID")
         field("FIREBASE_PROJECT_ID")
-        field("GEMINI_MODEL", "gemini-2.5-flash")
+        field("GEMINI_MODEL", "gemini-3.5-flash-lite")
     }
 
     // Ключ подписи хранится локально (keystore.properties не попадает в git).

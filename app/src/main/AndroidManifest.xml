@@ -20,7 +20,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- «Проверить сообщение»: текст можно переслать в Hexlore из любого мессенджера -->
-            <intent-filter android:label="Проверить в Hexlore">
+            <intent-filter android:label="Проверить в «Не ведись»">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />

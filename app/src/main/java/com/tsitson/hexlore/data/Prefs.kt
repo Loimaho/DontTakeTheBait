@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class ThemeMode(val label: String) { LIGHT("Дневная смена"), DARK("Ночная смена"), SYSTEM("Как в системе") }
+enum class ThemeMode(val label: String) { LIGHT("День"), DARK("Ночь"), SYSTEM("Авто") }
 
 /** Небольшие настройки приложения: текущая сессия, онбординг, тема, звук и вибрация. */
 class Prefs(context: Context) {

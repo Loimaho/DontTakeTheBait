@@ -221,7 +221,7 @@ fun DeskScreen(
         Spacer(Modifier.height(20.dp))
         Sheet(Modifier.fillMaxWidth(), onClick = openChecker, color = dk.tealSoft) {
             Text("Пришло странное сообщение?", style = MaterialTheme.typography.titleMedium, color = dk.ink)
-            Text("Вставьте текст или перешлите его в Hexlore через «Поделиться». Проверим по тем же правилам, что и в смене.", style = MaterialTheme.typography.bodyMedium, color = dk.inkSoft)
+            Text("Вставьте текст или перешлите его сюда через «Поделиться». Проверим по тем же правилам, что и в смене.", style = MaterialTheme.typography.bodyMedium, color = dk.inkSoft)
         }
     }
 }

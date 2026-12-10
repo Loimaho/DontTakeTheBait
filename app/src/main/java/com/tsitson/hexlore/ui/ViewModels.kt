@@ -352,7 +352,7 @@ class DialogueViewModel(private val app: HexloreApp, val scenario: Scenario, pri
     private fun begin() = viewModelScope.launch {
         engine = DialogueEngine.create(app, scenario, repo.prefs.aiEnabled)
         _ui.update { it.copy(ai = engine.isAi) }
-        val turn = runCatching { engine.open() }.getOrElse { fallback(); engine.open() }
+        val turn = runCatching { engine.open() }.getOrElse { android.util.Log.w("AiGate", "ИИ не ответил", it); fallback(); engine.open() }
         play(turn)
     }
 
@@ -371,6 +371,7 @@ class DialogueViewModel(private val app: HexloreApp, val scenario: Scenario, pri
         app.feel.play(Feel.Cue.SEND)
         viewModelScope.launch {
             val turn = runCatching { engine.reply(choice, say) }.getOrElse {
+                android.util.Log.w("AiGate", "ИИ не ответил", it)
                 // на середине разговора ИИ отвалился: заканчиваем мирно, по безопасному пути
                 Turn(listOf(Line(Who.NOTE, "Связь с собеседником прервалась. Засчитываем как прерванный разговор: это тоже правильный выход.")), emptyList(), Outcome.WON, 0)
             }
