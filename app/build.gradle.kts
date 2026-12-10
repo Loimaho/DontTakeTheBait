@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tsitson.hexlore"
+    namespace = "com.tsitson.dontbait"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tsitson.hexlore"
+        applicationId = "com.tsitson.dontbait"
         minSdk = 26
         targetSdk = 37
         versionCode = 2
@@ -85,6 +85,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.work)
     ksp(libs.androidx.room.compiler)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)

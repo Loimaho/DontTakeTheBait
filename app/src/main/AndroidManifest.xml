@@ -3,14 +3,15 @@
 
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
-        android:name=".HexloreApp"
+        android:name=".BaitApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Hexlore.Splash">
+        android:theme="@style/Theme.Bait.Splash">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -19,6 +20,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- «Проверить сообщение»: текст можно переслать в приложение из любого мессенджера -->
             <intent-filter android:label="Проверить в «Не ведись»">
                 <action android:name="android.intent.action.SEND" />

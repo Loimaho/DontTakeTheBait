@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Долгое нажатие на иконку приложения -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="help" android:enabled="true" android:icon="@drawable/shortcut_help"
+        android:shortcutShortLabel="@string/shortcut_help_short" android:shortcutLongLabel="@string/shortcut_help_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tsitson.dontbait"
+            android:targetClass="com.tsitson.dontbait.MainActivity">
+            <extra android:name="route" android:value="help" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="checker" android:enabled="true" android:icon="@drawable/shortcut_check"
+        android:shortcutShortLabel="@string/shortcut_check_short" android:shortcutLongLabel="@string/shortcut_check_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tsitson.dontbait"
+            android:targetClass="com.tsitson.dontbait.MainActivity">
+            <extra android:name="route" android:value="checker" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="shift" android:enabled="true" android:icon="@drawable/shortcut_shift"
+        android:shortcutShortLabel="@string/shortcut_shift_short" android:shortcutLongLabel="@string/shortcut_shift_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tsitson.dontbait"
+            android:targetClass="com.tsitson.dontbait.MainActivity">
+            <extra android:name="route" android:value="shift" />
+        </intent>
+    </shortcut>
+</shortcuts>

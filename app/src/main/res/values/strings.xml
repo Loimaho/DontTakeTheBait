@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Не ведись</string>
+    <string name="shortcut_help_short">Меня обманули</string>
+    <string name="shortcut_help_long">Меня обманули: что делать</string>
+    <string name="shortcut_check_short">Проверить</string>
+    <string name="shortcut_check_long">Проверить сообщение</string>
+    <string name="shortcut_shift_short">Смена</string>
+    <string name="shortcut_shift_long">Начать смену</string>
 </resources>
