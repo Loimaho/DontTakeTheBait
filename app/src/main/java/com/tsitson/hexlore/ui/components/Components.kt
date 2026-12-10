@@ -1,291 +1,317 @@
 package com.tsitson.hexlore.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Lan
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tsitson.hexlore.data.content.Course
-import com.tsitson.hexlore.data.content.CourseIcon
-import com.tsitson.hexlore.ui.theme.HexColors
-import com.tsitson.hexlore.ui.theme.LocalIsDark
-import com.tsitson.hexlore.ui.theme.MonoLabel
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import com.tsitson.hexlore.ui.feel.Feel
+import com.tsitson.hexlore.ui.feel.LocalFeel
+import com.tsitson.hexlore.ui.theme.Desk
+import com.tsitson.hexlore.ui.theme.Onest
+import com.tsitson.hexlore.ui.theme.desk
+import kotlin.random.Random
 
-fun CourseIcon.vector(): ImageVector = when (this) {
-    CourseIcon.SHIELD -> Icons.Filled.Shield
-    CourseIcon.KEY -> Icons.Filled.Key
-    CourseIcon.LAN -> Icons.Filled.Lan
-    CourseIcon.WEB -> Icons.Filled.Public
-    CourseIcon.PSYCHOLOGY -> Icons.Filled.Psychology
-    CourseIcon.TERMINAL -> Icons.Filled.Terminal
-}
+// ------------------------------------------------------------------ стол и бумага
 
-fun Course.brush(): Brush = Brush.linearGradient(listOf(Color(colorA), Color(colorB)))
-
-val AvatarEmojis = listOf("🦊", "🐺", "🦉", "🐉", "🐙", "🤖", "👾", "🦾")
-private val AvatarColors = listOf(
-    0xFF00C9A7 to 0xFF0077B6, 0xFF8B5CF6 to 0xFFEC4899, 0xFFF97316 to 0xFFEF4444, 0xFF06B6D4 to 0xFF3B82F6,
-    0xFFFACC15 to 0xFFF97316, 0xFF22C55E to 0xFF14B8A6, 0xFF6366F1 to 0xFFA855F7, 0xFF64748B to 0xFF0EA5E9
-)
-
-@Composable
-fun Avatar(index: Int, size: Dp, modifier: Modifier = Modifier) {
-    val (a, b) = AvatarColors[index.mod(AvatarColors.size)]
-    Box(
-        modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(a), Color(b)))),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(AvatarEmojis[index.mod(AvatarEmojis.size)], fontSize = (size.value * 0.5f).sp)
+/** Зерно бумаги: маленькая текстура, которую повторяем по всему фону. */
+private fun grainBitmap(d: Desk): ImageBitmap {
+    val size = 96
+    val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    val rnd = Random(11)
+    val base = d.paper
+    for (x in 0 until size) for (y in 0 until size) {
+        val n = rnd.nextFloat()
+        val k = if (d.dark) (n - 0.5f) * 0.05f else (n - 0.5f) * 0.035f
+        val c = Color(
+            (base.red + k).coerceIn(0f, 1f),
+            (base.green + k).coerceIn(0f, 1f),
+            (base.blue + k * 1.2f).coerceIn(0f, 1f),
+        )
+        bmp.setPixel(x, y, android.graphics.Color.argb(255, (c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()))
     }
+    return bmp.asImageBitmap()
 }
 
-/** Фон: сетка из шестиугольников + свечение. */
+/** Фон стола с лёгкой фактурой бумаги. */
 @Composable
-fun HexBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val dark = LocalIsDark.current
-    val bg = MaterialTheme.colorScheme.background
-    val line = if (dark) Color.White.copy(alpha = 0.035f) else Color.Black.copy(alpha = 0.035f)
-    val glow = MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.10f else 0.08f)
-    val glow2 = MaterialTheme.colorScheme.secondary.copy(alpha = if (dark) 0.10f else 0.06f)
-    Box(modifier.fillMaxSize().background(bg)) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center = Offset(size.width * 0.9f, 0f), radius = size.width), radius = size.width, center = Offset(size.width * 0.9f, 0f))
-            drawCircle(Brush.radialGradient(listOf(glow2, Color.Transparent), center = Offset(0f, size.height * 0.85f), radius = size.width), radius = size.width, center = Offset(0f, size.height * 0.85f))
-            val r = 28.dp.toPx()
-            val w = sqrt(3f) * r
-            var row = 0
-            var y = 0f
-            while (y < size.height + r) {
-                var x = if (row % 2 == 0) 0f else w / 2
-                while (x < size.width + w) {
-                    val p = Path()
-                    for (i in 0..5) {
-                        val ang = Math.toRadians(60.0 * i - 30)
-                        val px = x + r * cos(ang).toFloat()
-                        val py = y + r * sin(ang).toFloat()
-                        if (i == 0) p.moveTo(px, py) else p.lineTo(px, py)
-                    }
-                    p.close()
-                    drawPath(p, line, style = Stroke(1.dp.toPx()))
-                    x += w
-                }
-                y += r * 1.5f
-                row++
-            }
-        }
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-            content()
-        }
-    }
+fun DeskBackground(content: @Composable BoxScope.() -> Unit) {
+    val d = desk
+    val brush = remember(d) { ShaderBrush(ImageShader(grainBitmap(d), TileMode.Repeated, TileMode.Repeated)) }
+    Box(Modifier.fillMaxSize().background(brush), content = content)
 }
 
+/**
+ * Лист бумаги на столе: светлее фона, тонкий край и плотная тень снизу, как у листа, лежащего на столе.
+ * Карточки-коробочки в приложении не используются: всё, что лежит отдельно, выглядит как предмет.
+ */
 @Composable
-fun HexCard(
+fun Sheet(
     modifier: Modifier = Modifier,
+    color: Color = desk.sheet,
+    shape: Shape = MaterialTheme.shapes.large,
+    padding: PaddingValues = PaddingValues(18.dp),
     onClick: (() -> Unit)? = null,
-    padding: Dp = 16.dp,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val d = desk
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "sheet")
+    val feel = LocalFeel.current
     Column(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .drawBehind {
+                val r = 22.dp.toPx()
+                drawRoundRect(d.shade, topLeft = Offset(0f, 3.dp.toPx()), size = size, cornerRadius = CornerRadius(r, r))
+            }
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .background(color)
+            .border(1.dp, d.sheetEdge, shape)
+            .then(if (onClick != null) Modifier.clickable(source, indication = null) { feel?.play(Feel.Cue.TICK); onClick() } else Modifier)
             .padding(padding),
         content = content
     )
 }
 
+// ------------------------------------------------------------------ кнопки
+
+enum class Ink { Teal, Signal, Outline, Quiet }
+
+/** Пружинное сжатие при нажатии: кнопка ощущается физической. */
 @Composable
-fun GradientButton(
+fun Modifier.springPress(source: MutableInteractionSource, pressedScale: Float = 0.94f): Modifier {
+    val pressed by source.collectIsPressedAsState()
+    val s by animateFloatAsState(if (pressed) pressedScale else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), label = "press")
+    return graphicsLayer { scaleX = s; scaleY = s }
+}
+
+@Composable
+fun PillButton(
     text: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    ink: Ink = Ink.Teal,
     icon: ImageVector? = null,
-    onClick: () -> Unit
+    enabled: Boolean = true,
+    cue: Feel.Cue = Feel.Cue.TICK,
 ) {
-    val shape = RoundedCornerShape(16.dp)
-    val brush = if (enabled) Brush.horizontalGradient(listOf(HexColors.Mint, HexColors.Cyan))
-    else Brush.horizontalGradient(listOf(Color.Gray.copy(0.4f), Color.Gray.copy(0.4f)))
+    val d = desk
+    val feel = LocalFeel.current
+    val source = remember { MutableInteractionSource() }
+    val (bg, fg, border) = when (ink) {
+        Ink.Teal -> Triple(d.teal, d.onTeal, null)
+        Ink.Signal -> Triple(d.signal, if (d.dark) d.paper else Color.White, null)
+        Ink.Outline -> Triple(Color.Transparent, d.ink, BorderStroke(1.5.dp, d.ink.copy(alpha = 0.8f)))
+        Ink.Quiet -> Triple(d.ink.copy(alpha = 0.06f), d.ink, null)
+    }
+    val alpha = if (enabled) 1f else 0.4f
     Row(
         modifier
-            .height(56.dp)
-            .clip(shape)
-            .background(brush)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .springPress(source)
+            .graphicsLayer { this.alpha = alpha }
+            .heightIn(min = 52.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .then(if (border != null) Modifier.border(border, CircleShape) else Modifier)
+            .clickable(source, indication = null, enabled = enabled) { feel?.play(cue); onClick() }
+            .padding(horizontal = 22.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = HexColors.Ink, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = HexColors.Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
+// ------------------------------------------------------------------ заголовки
+
 @Composable
-fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 8.dp, brush: Brush? = null) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(700), label = "progress")
-    val b = brush ?: Brush.horizontalGradient(listOf(HexColors.Mint, HexColors.Cyan))
+fun TopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+    Row(
+        modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", tint = desk.ink) }
+        } else Spacer(Modifier.width(12.dp))
+        Text(
+            title, style = MaterialTheme.typography.titleLarge, color = desk.ink,
+            modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        trailing()
+    }
+}
+
+/** Маленькая подпись над блоком. */
+@Composable
+fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = desk.inkSoft) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = color, modifier = modifier)
+}
+
+@Composable
+fun Tag(text: String, color: Color, soft: Color, modifier: Modifier = Modifier) {
+    Text(
+        text, style = MaterialTheme.typography.labelSmall, color = color,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(soft).padding(horizontal = 10.dp, vertical = 4.dp)
+    )
+}
+
+// ------------------------------------------------------------------ прогресс
+
+/** Полоса прогресса, нарисованная «чернилами»: толстая линия со скруглёнными концами. */
+@Composable
+fun InkBar(progress: Float, modifier: Modifier = Modifier, color: Color = desk.teal, track: Color = desk.ink.copy(alpha = 0.08f), height: Dp = 8.dp) {
+    val p by animateFloatAsState(progress.coerceIn(0f, 1f), spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow), label = "bar")
+    Box(
+        modifier.fillMaxWidth().height(height).drawBehind {
+            val h = size.height
+            drawLine(track, Offset(h / 2, h / 2), Offset(size.width - h / 2, h / 2), strokeWidth = h, cap = StrokeCap.Round)
+            if (p > 0.001f) drawLine(color, Offset(h / 2, h / 2), Offset(h / 2 + (size.width - h) * p, h / 2), strokeWidth = h, cap = StrokeCap.Round)
+        }
+    )
+}
+
+// ------------------------------------------------------------------ штамп
+
+/**
+ * Штамп с чернильным оттиском. Падает сверху крупным, сжимается от удара и чуть отскакивает.
+ * Звук и вибрация срабатывают в момент касания бумаги.
+ */
+@Composable
+fun Stamp(text: String, color: Color, modifier: Modifier = Modifier, angle: Float = -11f, seed: Int = text.hashCode(), animate: Boolean = true) {
+    val feel = LocalFeel.current
+    val scale = remember { Animatable(if (animate) 2.6f else 1f) }
+    val alpha = remember { Animatable(if (animate) 0f else 0.9f) }
+    val paper = desk.sheet
+    LaunchedEffect(Unit) {
+        if (!animate) return@LaunchedEffect
+        alpha.animateTo(0.92f, tween(90))
+        scale.animateTo(0.86f, tween(150))
+        feel?.play(Feel.Cue.STAMP)
+        scale.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+    }
     Box(
         modifier
-            .height(height)
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value; rotationZ = angle }
+            .border(3.5.dp, color, RoundedCornerShape(8.dp))
+            .padding(3.dp)
+            .border(1.2.dp, color, RoundedCornerShape(5.dp))
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .drawWithContent {
+                drawContent()
+                // неровный оттиск: «съеденные» точки краски
+                val rnd = Random(seed)
+                repeat(70) {
+                    val x = rnd.nextFloat() * size.width
+                    val y = rnd.nextFloat() * size.height
+                    drawCircle(paper.copy(alpha = 0.55f + rnd.nextFloat() * 0.45f), radius = 0.6f + rnd.nextFloat() * 2.4f, center = Offset(x, y))
+                }
+            }
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth(animated)
-                .height(height)
-                .clip(RoundedCornerShape(50))
-                .background(b)
+        Text(
+            text.uppercase(), color = color, fontFamily = Onest, fontWeight = FontWeight(700),
+            fontSize = 22.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center
         )
     }
 }
 
-@Composable
-fun MonoTag(text: String, color: Color = MaterialTheme.colorScheme.primary, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style = MonoLabel,
-        color = color,
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(color.copy(alpha = 0.12f))
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    )
-}
+// ------------------------------------------------------------------ аватары
 
+private val avatarColors = listOf(
+    Color(0xFF0F6E6A), Color(0xFFB7791F), Color(0xFFD9442A), Color(0xFF4F6D8A),
+    Color(0xFF6B8F71), Color(0xFF7D5A7A), Color(0xFFA0643C), Color(0xFF3B3C44),
+)
+
+/** Аватар из инициалов на «печенье» Material 3 Expressive. Без эмодзи. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SectionTitle(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("// ", style = MonoLabel.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        if (action != null && onAction != null) {
-            Text(
-                action, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onAction).padding(6.dp)
-            )
-        }
+fun Avatar(name: String, index: Int, size: Dp = 44.dp, modifier: Modifier = Modifier) {
+    val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny)
+    val shape = shapes[index.mod(shapes.size)].toShape()
+    val initials = name.split(' ', '_', '.', '|', '«', '»').filter { it.isNotBlank() && it.first().isLetter() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
+    Box(modifier.size(size).clip(shape).background(avatarColors[index.mod(avatarColors.size)]), contentAlignment = Alignment.Center) {
+        Text(initials, color = Color.White, fontFamily = Onest, fontWeight = FontWeight(600), fontSize = (size.value * 0.36f).sp)
     }
 }
 
+/** Число и подпись под ним: для статистики. */
 @Composable
-fun StatTile(value: String, label: String, accent: Color, modifier: Modifier = Modifier, emoji: String? = null) {
-    HexCard(modifier, padding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (emoji != null) {
-                Text(emoji, fontSize = 18.sp)
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(value, style = MaterialTheme.typography.titleLarge, color = accent, maxLines = 1)
-        }
-        Spacer(Modifier.height(2.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun StatCell(value: String, label: String, modifier: Modifier = Modifier, color: Color = desk.ink) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.headlineMedium, color = color)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = desk.inkSoft)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HexTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) },
-        navigationIcon = {
-            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад") }
-        },
-        actions = { actions() },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-    )
-}
+/** Отступ для содержимого внутри экранов с нижней панелью. */
+val ScreenPadding = PaddingValues(horizontal = 20.dp)
 
-@Composable
-fun CourseBadge(course: Course, size: Dp = 48.dp) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(size / 3.2f)).background(course.brush()),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(course.icon.vector(), null, tint = Color.White, modifier = Modifier.size(size * 0.52f))
-    }
-}
-
-@Composable
-fun EmptyState(emoji: String, title: String, text: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(emoji, fontSize = 48.sp)
-        Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** Русское склонение: plural(5, "урок", "урока", "уроков") → "5 уроков". */
-fun plural(n: Int, one: String, few: String, many: String): String {
-    val m10 = n % 10
-    val m100 = n % 100
-    val w = when {
-        m10 == 1 && m100 != 11 -> one
-        m10 in 2..4 && m100 !in 12..14 -> few
-        else -> many
-    }
-    return "$n $w"
-}

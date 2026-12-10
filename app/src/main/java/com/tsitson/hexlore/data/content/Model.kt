@@ -16,7 +16,7 @@ enum class Category(val label: String) {
 }
 
 /** Иконка курса. Ключ сопоставляется с векторной иконкой в UI. */
-enum class CourseIcon { SHIELD, KEY, LAN, WEB, PSYCHOLOGY, TERMINAL }
+enum class CourseIcon { SHIELD, KEY, LAN, WEB, PSYCHOLOGY, TERMINAL, PHONE }
 
 sealed interface Section {
     data class Text(val title: String?, val body: String) : Section

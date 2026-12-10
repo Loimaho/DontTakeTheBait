@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="hex_night">#FF0A0F1E</color>
-    <color name="hex_mint">#FF3DF5A7</color>
+    <color name="desk_paper">#FFF3F0E8</color>
+    <color name="desk_teal">#FF0F6E6A</color>
+    <color name="noir_night">#FF12141B</color>
 </resources>

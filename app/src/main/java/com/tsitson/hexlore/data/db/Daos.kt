@@ -63,6 +63,15 @@ interface ProgressDao {
     @Query("SELECT COUNT(*) FROM quiz_attempts WHERE userId = :userId AND correct = total")
     suspend fun perfectCount(userId: Long): Int
 
+    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE userId = :userId AND lessonId = :lessonId AND correct = total")
+    suspend fun perfectCountFor(userId: Long, lessonId: String): Int
+
+    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE userId = :userId AND lessonId = :lessonId")
+    suspend fun countFor(userId: Long, lessonId: String): Int
+
+    @Query("SELECT DISTINCT lessonId FROM quiz_attempts WHERE userId = :userId AND lessonId LIKE 'dlg:%' AND correct = 1")
+    suspend fun wonDialogues(userId: Long): List<String>
+
     @Query("DELETE FROM lesson_progress WHERE userId = :userId")
     suspend fun clearProgress(userId: Long)
 
@@ -101,4 +110,40 @@ interface BookmarkDao {
 
     @Query("DELETE FROM bookmarks WHERE userId = :userId AND lessonId = :lessonId")
     suspend fun delete(userId: Long, lessonId: String)
+}
+
+@Dao
+interface ReviewDao {
+    @Query("SELECT * FROM review_cards WHERE userId = :userId AND cardId = :cardId")
+    suspend fun get(userId: Long, cardId: String): ReviewCardEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(card: ReviewCardEntity)
+
+    @Query("SELECT * FROM review_cards WHERE userId = :userId AND dueDay <= :today ORDER BY dueDay, box LIMIT :limit")
+    suspend fun due(userId: Long, today: Long, limit: Int): List<ReviewCardEntity>
+
+    @Query("SELECT COUNT(*) FROM review_cards WHERE userId = :userId AND dueDay <= :today")
+    fun dueCount(userId: Long, today: Long): Flow<Int>
+
+    @Query("SELECT * FROM review_cards WHERE userId = :userId")
+    fun observe(userId: Long): Flow<List<ReviewCardEntity>>
+
+    @Query("DELETE FROM review_cards WHERE userId = :userId")
+    suspend fun clear(userId: Long)
+}
+
+@Dao
+interface TacticDao {
+    @Query("SELECT * FROM tactic_stats WHERE userId = :userId")
+    fun observe(userId: Long): Flow<List<TacticStatEntity>>
+
+    @Query("SELECT * FROM tactic_stats WHERE userId = :userId AND tactic = :tactic")
+    suspend fun get(userId: Long, tactic: String): TacticStatEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(stat: TacticStatEntity)
+
+    @Query("DELETE FROM tactic_stats WHERE userId = :userId")
+    suspend fun clear(userId: Long)
 }

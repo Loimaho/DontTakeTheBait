@@ -18,8 +18,20 @@ android {
         applicationId = "com.tsitson.hexlore"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
+
+        // Ключи Firebase лежат в local.properties (не попадает в git). Без них ИИ выключен,
+        // и приложение работает на заранее написанных сценариях.
+        val local = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        fun field(name: String, default: String = "") =
+            buildConfigField("String", name, "\"" + (local.getProperty(name) ?: default) + "\"")
+        field("FIREBASE_API_KEY")
+        field("FIREBASE_APP_ID")
+        field("FIREBASE_PROJECT_ID")
+        field("GEMINI_MODEL", "gemini-2.5-flash")
     }
 
     // Ключ подписи хранится локально (keystore.properties не попадает в git).
@@ -50,6 +62,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -73,5 +86,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
